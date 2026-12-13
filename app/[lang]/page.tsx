@@ -7,6 +7,8 @@ import { JsonLd } from "@/components/seo/json-ld";
 import { getLandingPageInterests } from "@/lib/crm";
 import { getDictionary, requireLocale } from "@/lib/dictionary";
 
+export const dynamic = "force-dynamic";
+
 export default async function HomePage({ params }: PageProps<"/[lang]">) {
   const { lang } = await params;
   const locale = requireLocale(lang);
