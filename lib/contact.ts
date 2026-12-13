@@ -2,12 +2,13 @@ import en from "@/app/[lang]/dictionaries/en.json";
 import { isLocale } from "@/lib/i18n";
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const courseIds = en.courses.items.map((item) => item.id);
+export const courseIds = en.courses.items.map((item) => item.id);
 
 export const contactLimits = {
   name: 100,
   email: 254,
   phone: 30,
+  track: 200,
   message: 2000,
 } as const;
 
@@ -35,14 +36,17 @@ export function parseContactPayload(input: unknown): ContactPayload {
     name: asString(data.name).slice(0, contactLimits.name),
     email: asString(data.email).slice(0, contactLimits.email),
     phone: asString(data.phone).slice(0, contactLimits.phone),
-    track: asString(data.track),
+    track: asString(data.track).slice(0, contactLimits.track),
     message: asString(data.message).slice(0, contactLimits.message),
     locale: asString(data.locale),
     website: asString(data.website),
   };
 }
 
-export function getContactFieldErrors(payload: ContactPayload): ContactFieldErrors {
+export function getContactFieldErrors(
+  payload: ContactPayload,
+  allowedTracks?: Iterable<string>,
+): ContactFieldErrors {
   const errors: ContactFieldErrors = {};
   const digits = payload.phone.replace(/\D/g, "");
 
@@ -51,7 +55,16 @@ export function getContactFieldErrors(payload: ContactPayload): ContactFieldErro
   else if (!emailPattern.test(payload.email)) errors.email = true;
   if (!payload.phone) errors.phone = true;
   else if (digits.length < 8 || digits.length > 15) errors.phone = true;
-  if (!payload.track || !courseIds.includes(payload.track)) errors.track = true;
+  if (!payload.track || payload.track.length > contactLimits.track) {
+    errors.track = true;
+  } else if (allowedTracks) {
+    const allowedSet = new Set(
+      Array.from(allowedTracks, (item) => item.trim().toLowerCase()).filter(Boolean),
+    );
+    if (allowedSet.size > 0 && !allowedSet.has(payload.track.trim().toLowerCase())) {
+      errors.track = true;
+    }
+  }
   if (!payload.message) errors.message = true;
 
   return errors;

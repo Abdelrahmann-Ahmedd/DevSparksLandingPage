@@ -2,6 +2,7 @@
 
 import { ContactFormField } from "@/components/sections/contact-form-field";
 import { contactLimits } from "@/lib/contact";
+import type { CrmInterestOption } from "@/lib/crm";
 import type { Dictionary } from "@/lib/dictionary";
 import type { Locale } from "@/lib/i18n";
 import { useId, useState, type FormEvent } from "react";
@@ -9,6 +10,7 @@ import { useId, useState, type FormEvent } from "react";
 type ContactFormProps = {
   locale: Locale;
   dictionary: Dictionary;
+  interests?: CrmInterestOption[];
 };
 
 type FieldErrors = {
@@ -21,13 +23,30 @@ type FieldErrors = {
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-export function ContactForm({ locale, dictionary }: ContactFormProps) {
+export function ContactForm({
+  locale,
+  dictionary,
+  interests,
+}: ContactFormProps) {
   const form = dictionary.contact.form;
   const formId = useId();
   const [status, setStatus] = useState<"idle" | "sending" | "success" | "error">(
     "idle",
   );
   const [errors, setErrors] = useState<FieldErrors>({});
+
+  const trackOptions =
+    interests && interests.length > 0
+      ? interests.map((item) => ({
+          key: item.id,
+          value: item.name,
+          label: item.name,
+        }))
+      : dictionary.courses.items.map((course) => ({
+          key: course.id,
+          value: course.name,
+          label: course.name,
+        }));
 
   function validate(data: FormData): FieldErrors {
     const next: FieldErrors = {};
@@ -186,9 +205,9 @@ export function ContactForm({ locale, dictionary }: ContactFormProps) {
               <option value="" disabled>
                 {form.trackPlaceholder}
               </option>
-              {dictionary.courses.items.map((course) => (
-                <option key={course.id} value={course.id}>
-                  {course.name}
+              {trackOptions.map((opt) => (
+                <option key={opt.key} value={opt.value}>
+                  {opt.label}
                 </option>
               ))}
             </select>

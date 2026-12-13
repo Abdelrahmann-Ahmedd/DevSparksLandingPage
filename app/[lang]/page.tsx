@@ -4,12 +4,16 @@ import { FaqSection } from "@/components/sections/faq";
 import { FeaturesSection } from "@/components/sections/features";
 import { HeroSection } from "@/components/sections/hero";
 import { JsonLd } from "@/components/seo/json-ld";
+import { getLandingPageInterests } from "@/lib/crm";
 import { getDictionary, requireLocale } from "@/lib/dictionary";
 
 export default async function HomePage({ params }: PageProps<"/[lang]">) {
   const { lang } = await params;
   const locale = requireLocale(lang);
-  const dictionary = getDictionary(locale);
+  const [dictionary, interests] = await Promise.all([
+    Promise.resolve(getDictionary(locale)),
+    getLandingPageInterests(),
+  ]);
 
   return (
     <main id="main-content" tabIndex={-1} className="flex-1 outline-none">
@@ -18,7 +22,11 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
       <FeaturesSection dictionary={dictionary} />
       <CoursesSection locale={locale} dictionary={dictionary} />
       <FaqSection dictionary={dictionary} />
-      <ContactSection locale={locale} dictionary={dictionary} />
+      <ContactSection
+        locale={locale}
+        dictionary={dictionary}
+        interests={interests}
+      />
     </main>
   );
 }

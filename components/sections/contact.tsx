@@ -3,15 +3,21 @@ import { ContactForm } from "@/components/sections/contact-form";
 import { Container } from "@/components/ui/container";
 import { Reveal } from "@/components/ui/reveal";
 import { SectionHeading } from "@/components/ui/section-heading";
+import type { CrmInterestOption } from "@/lib/crm";
 import type { Dictionary } from "@/lib/dictionary";
 import type { Locale } from "@/lib/i18n";
 
 type ContactSectionProps = {
   locale: Locale;
   dictionary: Dictionary;
+  interests?: CrmInterestOption[];
 };
 
-export function ContactSection({ locale, dictionary }: ContactSectionProps) {
+export function ContactSection({
+  locale,
+  dictionary,
+  interests,
+}: ContactSectionProps) {
   const { contact } = dictionary;
 
   return (
@@ -32,7 +38,11 @@ export function ContactSection({ locale, dictionary }: ContactSectionProps) {
             <ContactDetails contact={contact} />
           </Reveal>
           <Reveal delay={120}>
-            <ContactForm locale={locale} dictionary={dictionary} />
+            <ContactForm
+              locale={locale}
+              dictionary={dictionary}
+              interests={interests}
+            />
           </Reveal>
         </div>
       </Container>
